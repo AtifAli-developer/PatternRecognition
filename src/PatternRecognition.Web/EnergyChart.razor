@@ -1,0 +1,87 @@
+@using System.Globalization
+
+<svg class="energy" viewBox="0 0 360 190" role="img" aria-label="@Summary" @onmouseleave="() => _selected = null">
+    @foreach (double tick in _ticks)
+    {
+        <line class="gridline" x1="@Left" x2="@Right" y1="@F(Y(tick))" y2="@F(Y(tick))" />
+        <SvgText Class="axis" X="@F(Left - 8)" Y="@F(Y(tick) + 4)" Anchor="end" Text="@Number(tick)" />
+    }
+    @for (int sweep = 0; sweep <= LastSweep; sweep++)
+    {
+        <SvgText Class="axis" X="@F(X(sweep))" Y="@F(Bottom + 18)" Anchor="middle" Text="@(sweep == 0 ? "Start" : $"{sweep}")" />
+    }
+    <SvgText Class="axis" X="0" Y="@F(Bottom + 37)" Text="Changed" />
+    @for (int i = 0; i < Changes.Count; i++)
+    {
+        <SvgText Class="value" X="@F(X(i + 1))" Y="@F(Bottom + 37)" Anchor="middle" Text="@($"{Changes[i]}")" />
+    }
+    @if (Selected is { } selected)
+    {
+        <line class="cursor" x1="@F(X(selected))" x2="@F(X(selected))" y1="@Top" y2="@Bottom" />
+    }
+    <polyline class="line" points="@string.Join(' ', Values.Select((value, i) => $"{F(X(i))},{F(Y(value))}"))" />
+    @for (int i = 0; i < Values.Count; i++)
+    {
+        <circle class="point" cx="@F(X(i))" cy="@F(Y(Values[i]))" r="@(i == Selected ? 6 : 4)" />
+    }
+    <SvgText Class="value" X="@F(X(Labelled) + 7)" Y="@F(Y(Values[Labelled]) - 8)" Text="@Number(Values[Labelled])" />
+    @for (int i = 0; i < Values.Count; i++)
+    {
+        int point = i;
+        <rect class="target" x="@F(X(i) - Spacing / 2)" y="0" width="@F(Spacing)" height="190"
+              @onmouseenter="() => _selected = point" @onclick="() => _selected = point" />
+    }
+</svg>
+
+@code {
+    private const int Left = 54, Right = 318, Top = 20, Bottom = 146;
+
+    private readonly List<double> _ticks = [];
+    private double _low, _high;
+    private int? _selected;
+
+    /// <summary>Energy at the start, then after each sweep.</summary>
+    [Parameter, EditorRequired] public required IReadOnlyList<double> Values { get; set; }
+
+    /// <summary>Number of cells each sweep changed.</summary>
+    [Parameter, EditorRequired] public required IReadOnlyList<int> Changes { get; set; }
+
+    [Parameter, EditorRequired] public int SweepLimit { get; set; }
+
+    private int LastSweep => Math.Max(SweepLimit, Values.Count - 1);
+    private double Spacing => (double)(Right - Left) / LastSweep;
+    private int? Selected => _selected < Values.Count ? _selected : null;
+
+    // Only one value is written out: the selected one, or the latest.
+    private int Labelled => Selected ?? Values.Count - 1;
+
+    private string Summary => $"Energy: {string.Join(", ", Values.Select((value, i) => $"{(i == 0 ? "start" : $"sweep {i}")} {Number(value)}"))}";
+
+    protected override void OnParametersSet()
+    {
+        double step = NiceStep(Math.Max(Values.Max() - Values.Min(), 1));
+        _low = Math.Floor(Values.Min() / step) * step;
+        _high = Math.Max(Math.Ceiling(Values.Max() / step) * step, _low + step);
+        _ticks.Clear();
+        for (double tick = _low; tick <= _high + step / 2; tick += step)
+            _ticks.Add(tick);
+    }
+
+    private double X(int sweep) => Left + Spacing * sweep;
+
+    private double Y(double value) => Top + (Bottom - Top) * (_high - value) / (_high - _low);
+
+    /// <summary>A round step: 1, 2 or 5 times a power of ten.</summary>
+    private static double NiceStep(double range)
+    {
+        double rough = range / 3;
+        double power = Math.Pow(10, Math.Floor(Math.Log10(rough)));
+        double multiple = (rough / power) switch { < 1.5 => 1, < 3.5 => 2, < 7.5 => 5, _ => 10 };
+        return Math.Max(1, multiple * power);
+    }
+
+    /// <summary>SVG needs a decimal point, whatever language the browser uses.</summary>
+    private static string F(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private static string Number(double value) => value.ToString("#,0.#", CultureInfo.CurrentCulture);
+}

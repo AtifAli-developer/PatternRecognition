@@ -1,0 +1,40 @@
+@* Cell positions are whole numbers, so they need no culture-specific formatting. *@
+<svg class="grid" viewBox="-5 -5 1010 1010" role="img" aria-label="@Label">
+    @for (int row = 0; row < SpinPattern.Size; row++)
+    {
+        @for (int column = 0; column < SpinPattern.Size; column++)
+        {
+            string kind = Kind(row, column);
+            int inset = kind == "missing" ? 14 : 6;
+            <rect class="@kind" x="@(column * 100 + inset)" y="@(row * 100 + inset)" width="@(100 - 2 * inset)" height="@(100 - 2 * inset)" rx="16" />
+        }
+    }
+    @if (ScanRow is { } scan)
+    {
+        <rect class="scan" x="5" y="@(scan * 100 - 3)" width="990" height="106" rx="26" />
+    }
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public required SpinPattern Pattern { get; set; }
+    [Parameter, EditorRequired] public required string Label { get; set; }
+
+    /// <summary>When set, cells that differ from this pattern are marked as wrong.</summary>
+    [Parameter] public SpinPattern? Reference { get; set; }
+
+    /// <summary>The row to draw a frame around.</summary>
+    [Parameter] public int? ScanRow { get; set; }
+
+    private string Kind(int row, int column)
+    {
+        bool on = Pattern[row, column] == 1;
+        bool wrong = Reference is not null && Reference[row, column] != Pattern[row, column];
+        return (on, wrong) switch
+        {
+            (true, false) => "on",
+            (true, true) => "extra",
+            (false, true) => "missing",
+            _ => "off",
+        };
+    }
+}

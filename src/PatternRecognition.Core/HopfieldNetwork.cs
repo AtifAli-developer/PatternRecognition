@@ -51,13 +51,13 @@ public sealed class HopfieldNetwork
         return new HopfieldNetwork(weights);
     }
 
-    /// <summary>The interaction energy of one cell with all the others.</summary>
-    internal int CellEnergy(int[] spins, int cell)
+    /// <summary>The combined pull of all other cells on one cell.</summary>
+    internal int Field(int[] spins, int cell)
     {
         int sum = 0;
         for (int other = 0; other < N; other++)
             if (other != cell)
-                sum += _weights[cell, other] * spins[cell] * spins[other];
-        return -sum;
+                sum += _weights[cell, other] * spins[other];
+        return sum;
     }
 }

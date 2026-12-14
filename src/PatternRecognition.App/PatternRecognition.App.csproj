@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyTitle>Pattern Recognition</AssemblyTitle>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <!-- WPF's built-in Fluent theme is still marked as experimental. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PatternRecognition.ViewModels\PatternRecognition.ViewModels.csproj" />
+  </ItemGroup>
+</Project>

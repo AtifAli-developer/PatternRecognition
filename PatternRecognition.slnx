@@ -1,8 +1,14 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/PatternRecognition.App/PatternRecognition.App.csproj" />
     <Project Path="src/PatternRecognition.Core/PatternRecognition.Core.csproj" />
+    <Project Path="src/PatternRecognition.ViewModels/PatternRecognition.ViewModels.csproj" />
+    <Project Path="src/PatternRecognition.Web/PatternRecognition.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PatternRecognition.Tests/PatternRecognition.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/AccuracyReport/AccuracyReport.csproj" />
   </Folder>
 </Solution>

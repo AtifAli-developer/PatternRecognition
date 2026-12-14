@@ -1,0 +1,190 @@
+<Window x:Class="PatternRecognition.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:controls="clr-namespace:PatternRecognition.App.Controls"
+        xmlns:vm="clr-namespace:PatternRecognition.ViewModels;assembly=PatternRecognition.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance vm:MainViewModel}"
+        Title="Pattern Recognition"
+        Width="1120" Height="720" MinWidth="820" MinHeight="480"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <!-- Both colors have at least 3:1 contrast on light and dark backgrounds. -->
+        <SolidColorBrush x:Key="CellBrush" Color="#338CED" />
+        <SolidColorBrush x:Key="WrongCellBrush" Color="#E76624" />
+
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+        <Style x:Key="CardTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+        <Style x:Key="Secondary" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <!-- The theme's own secondary color is too pale for text this small. -->
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            <Setter Property="Opacity" Value="0.8" />
+        </Style>
+        <Style x:Key="PatternGrid" TargetType="controls:PatternView">
+            <Setter Property="OnBrush" Value="{StaticResource CellBrush}" />
+            <Setter Property="ErrorBrush" Value="{StaticResource WrongCellBrush}" />
+            <Setter Property="ScanBrush" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            <Setter Property="OffBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="Margin" Value="0,12,0,0" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                    <!-- The accent style does not turn "_" into an access key by itself, so AccessText does it. -->
+                    <Button Command="{Binding RunCommand}" Style="{DynamicResource AccentButtonStyle}"
+                            HorizontalAlignment="Stretch" AutomationProperties.Name="Run">
+                        <AccessText Text="_Run" />
+                    </Button>
+                    <UniformGrid Columns="2" Margin="0,8,0,0">
+                        <Button Content="R_eset" Command="{Binding ResetCommand}" HorizontalAlignment="Stretch" Margin="0,0,4,0"
+                                ToolTip="Go back to the distorted pattern" />
+                        <Button Content="_New noise" Command="{Binding NewNoiseCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0"
+                                ToolTip="Distort the pattern in a different way" />
+                    </UniformGrid>
+                </StackPanel>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Settings" Style="{StaticResource CardTitle}" />
+
+                        <Label Content="_Pattern" Target="{Binding ElementName=PatternBox}" Padding="0" Margin="0,16,0,6" />
+                        <ComboBox x:Name="PatternBox" ItemsSource="{Binding Patterns}" DisplayMemberPath="Name"
+                                  SelectedItem="{Binding SelectedPattern}" HorizontalAlignment="Stretch" />
+
+                        <DockPanel Margin="0,18,0,0">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Noise}" FontWeight="SemiBold" />
+                            <Label Content="N_oise" Target="{Binding ElementName=NoiseSlider}" Padding="0" />
+                        </DockPanel>
+                        <Slider x:Name="NoiseSlider" Maximum="100" SmallChange="1" LargeChange="10" TickFrequency="1"
+                                IsSnapToTickEnabled="True" Value="{Binding Noise}" />
+                        <TextBlock Text="Random cells given a random value" Style="{StaticResource Secondary}" />
+
+                        <DockPanel Margin="0,18,0,0">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding SweepLimit}" FontWeight="SemiBold" />
+                            <Label Content="S_weeps" Target="{Binding ElementName=SweepSlider}" Padding="0" />
+                        </DockPanel>
+                        <Slider x:Name="SweepSlider" Minimum="1" Maximum="10" SmallChange="1" LargeChange="1" TickFrequency="1"
+                                IsSnapToTickEnabled="True" Value="{Binding SweepLimit}" />
+                        <TextBlock Text="Times every cell is checked" Style="{StaticResource Secondary}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="3*" />
+                <RowDefinition Height="16" />
+                <RowDefinition Height="2*" MinHeight="212" MaxHeight="300" />
+            </Grid.RowDefinitions>
+
+            <Border Style="{StaticResource Card}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+                        <Rectangle Width="12" Height="12" RadiusX="2" RadiusY="2" Fill="{StaticResource WrongCellBrush}" Margin="0,0,6,0" />
+                        <TextBlock Text="Extra cell" Style="{StaticResource Secondary}" Margin="0,0,20,0" />
+                        <Rectangle Width="12" Height="12" RadiusX="2" RadiusY="2" Stroke="{StaticResource WrongCellBrush}" StrokeThickness="2" Margin="0,0,6,0" />
+                        <TextBlock Text="Missing cell" Style="{StaticResource Secondary}" />
+                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="28" />
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="28" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Original" Style="{StaticResource CardTitle}" HorizontalAlignment="Center" />
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding SelectedPattern.Name}" Style="{StaticResource Secondary}" HorizontalAlignment="Center" />
+                            <controls:PatternView Style="{StaticResource PatternGrid}" Pattern="{Binding SelectedPattern.Pattern}"
+                                                  AutomationProperties.Name="Original pattern" />
+                        </DockPanel>
+                        <DockPanel Grid.Column="2">
+                            <TextBlock DockPanel.Dock="Top" Text="Distorted" Style="{StaticResource CardTitle}" HorizontalAlignment="Center" />
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding DistortedText}" Style="{StaticResource Secondary}" HorizontalAlignment="Center" />
+                            <controls:PatternView Style="{StaticResource PatternGrid}" Pattern="{Binding Distorted}" Reference="{Binding SelectedPattern.Pattern}"
+                                                  AutomationProperties.Name="Distorted pattern" />
+                        </DockPanel>
+                        <DockPanel Grid.Column="4">
+                            <TextBlock DockPanel.Dock="Top" Text="Recovered" Style="{StaticResource CardTitle}" HorizontalAlignment="Center" />
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding RecoveredText}" Style="{StaticResource Secondary}" HorizontalAlignment="Center" />
+                            <controls:PatternView Style="{StaticResource PatternGrid}" Pattern="{Binding Recovered}" Reference="{Binding SelectedPattern.Pattern}" ScanRow="{Binding ScanRow}"
+                                                  AutomationProperties.Name="Recovered pattern" />
+                        </DockPanel>
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="300" />
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Energy after each sweep" Style="{StaticResource CardTitle}" />
+                        <controls:EnergyChart Values="{Binding Energies}" Changes="{Binding Changes}" SweepLimit="{Binding SweepLimit}"
+                                              LineBrush="{StaticResource CellBrush}"
+                                              GridBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                                              TextBrush="{DynamicResource TextFillColorPrimaryBrush}"
+                                              AutomationProperties.Name="Energy after each sweep" />
+                    </DockPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Headline}" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                       AutomationProperties.AutomationId="Headline" AutomationProperties.LiveSetting="Polite" />
+                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Secondary}" Margin="0,2,0,6" />
+                            <ItemsControl ItemsSource="{Binding Matches}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="52" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="46" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Name}" />
+                                            <ProgressBar Grid.Column="1" Value="{Binding Percent, Mode=OneWay}" Foreground="{StaticResource CellBrush}"
+                                                         VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Percent, StringFormat={}{0:0}%}" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

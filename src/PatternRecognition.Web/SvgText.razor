@@ -1,0 +1,10 @@
+@* Razor reserves <text> inside loops and conditions, so the chart uses this component instead. *@
+<text class="@Class" x="@X" y="@Y" text-anchor="@Anchor">@Text</text>
+
+@code {
+    [Parameter, EditorRequired] public required string Class { get; set; }
+    [Parameter, EditorRequired] public required string X { get; set; }
+    [Parameter, EditorRequired] public required string Y { get; set; }
+    [Parameter] public string Anchor { get; set; } = "start";
+    [Parameter, EditorRequired] public required string Text { get; set; }
+}

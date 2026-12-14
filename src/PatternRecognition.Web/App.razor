@@ -1,0 +1,82 @@
+@implements IDisposable
+
+<main>
+    <header>
+        <h1>Pattern Recognition</h1>
+        <p>A Hopfield network recovers a distorted pattern.</p>
+    </header>
+
+    <section class="card patterns" aria-label="Patterns">
+        <figure>
+            <figcaption><strong>Original</strong><span>@_model.SelectedPattern.Name</span></figcaption>
+            <PatternGrid Pattern="_model.SelectedPattern.Pattern" Label="Original pattern" />
+        </figure>
+        <figure>
+            <figcaption><strong>Distorted</strong><span>@_model.DistortedText</span></figcaption>
+            <PatternGrid Pattern="_model.Distorted" Reference="_model.SelectedPattern.Pattern" Label="@($"Distorted pattern, {_model.DistortedText}")" />
+        </figure>
+        <figure class="recovered">
+            <figcaption><strong>Recovered</strong><span>@_model.RecoveredText</span></figcaption>
+            <PatternGrid Pattern="_model.Recovered" Reference="_model.SelectedPattern.Pattern" ScanRow="_model.ScanRow" Label="@($"Recovered pattern, {_model.RecoveredText}")" />
+        </figure>
+        <p class="legend"><span><i class="extra"></i>Extra cell</span><span><i></i>Missing cell</span></p>
+    </section>
+
+    <section class="card result" aria-label="Result">
+        <div role="status">
+            <h2>@_model.Headline</h2>
+            <p>@_model.Detail</p>
+        </div>
+        <ul>
+            @foreach (PatternMatch match in _model.Matches)
+            {
+                <li @key="match.Name">
+                    <span>@match.Name</span>
+                    <span class="bar"><span style="width: @(match.MatchingCells)%"></span></span>
+                    <span class="percent">@(match.MatchingCells)%</span>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section class="card settings" aria-label="Settings">
+        <h2>Settings</h2>
+        <label for="pattern">Pattern</label>
+        <select id="pattern" value="@_model.SelectedPattern.Name" @onchange="ChoosePattern">
+            @foreach (NamedPattern stored in _model.Patterns)
+            {
+                <option value="@stored.Name">@stored.Name</option>
+            }
+        </select>
+        <label for="noise">Noise <output for="noise">@_model.Noise</output></label>
+        <input id="noise" type="range" min="0" max="100" @bind="_model.Noise" @bind:event="oninput" aria-describedby="noise-help" />
+        <p id="noise-help">Random cells given a random value</p>
+        <label for="sweeps">Sweeps <output for="sweeps">@_model.SweepLimit</output></label>
+        <input id="sweeps" type="range" min="1" max="10" @bind="_model.SweepLimit" @bind:event="oninput" aria-describedby="sweeps-help" />
+        <p id="sweeps-help">Times every cell is checked</p>
+    </section>
+
+    <section class="card chart" aria-label="Energy">
+        <h2>Energy after each sweep</h2>
+        <EnergyChart Values="_model.Energies" Changes="_model.Changes" SweepLimit="_model.SweepLimit" />
+    </section>
+
+    <div class="actions">
+        <button type="button" class="primary" disabled="@_model.RunCommand.IsRunning" @onclick="() => _model.RunCommand.ExecuteAsync(null)">Run</button>
+        <button type="button" @onclick="() => _model.ResetCommand.Execute(null)">Reset</button>
+        <button type="button" @onclick="() => _model.NewNoiseCommand.Execute(null)">New noise</button>
+    </div>
+</main>
+
+@code {
+    private readonly MainViewModel _model = new();
+
+    protected override void OnInitialized() => _model.PropertyChanged += OnModelChanged;
+
+    public void Dispose() => _model.PropertyChanged -= OnModelChanged;
+
+    private void OnModelChanged(object? sender, PropertyChangedEventArgs e) => StateHasChanged();
+
+    private void ChoosePattern(ChangeEventArgs e) =>
+        _model.SelectedPattern = _model.Patterns.Single(stored => stored.Name == (string?)e.Value);
+}
