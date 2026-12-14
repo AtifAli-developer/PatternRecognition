@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PatternRecognition.Core/PatternRecognition.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PatternRecognition.Tests/PatternRecognition.Tests.csproj" />
+  </Folder>
+</Solution>
