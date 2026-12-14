@@ -2,6 +2,10 @@
 
 A small neural network that repairs damaged pictures. It stores five 10×10 patterns (B, H, C, A and a robot), takes a distorted copy of one, and recovers the original step by step while you watch.
 
+**[Try it in your browser](https://atifali-developer.github.io/PatternRecognition/)** (works on phones too)
+
+[![Build and test](https://github.com/AtifAli-developer/PatternRecognition/actions/workflows/ci.yml/badge.svg)](https://github.com/AtifAli-developer/PatternRecognition/actions/workflows/ci.yml)
+
 It is a [Hopfield network](https://en.wikipedia.org/wiki/Hopfield_network) that uses Metropolis sweeps, written in C# and .NET 10. There is a Windows desktop app and a web app that also works on phones. Both use the same recognition library.
 
 ![The desktop app after recovering a distorted letter A](docs/images/desktop.png)
